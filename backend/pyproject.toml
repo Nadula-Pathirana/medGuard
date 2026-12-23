@@ -12,6 +12,7 @@ dependencies = [
     "pydantic",
     "pytest>=9.2.0",
     "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.5",
     "uvicorn[standard]>=0.58.0",
 ]
 

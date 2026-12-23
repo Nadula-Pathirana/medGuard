@@ -200,6 +200,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pytest" },
     { name = "python-dotenv" },
+    { name = "pyyaml" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -220,6 +221,7 @@ requires-dist = [
     { name = "pydantic" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
+    { name = "pyyaml", specifier = ">=6.0.5" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.58.0" },
 ]
 
