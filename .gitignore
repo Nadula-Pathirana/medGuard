@@ -6,3 +6,4 @@ node_modules/
 dist/
 audit.log
 *.jsonl.log
+logs/

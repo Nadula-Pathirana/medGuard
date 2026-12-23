@@ -1,6 +1,6 @@
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from app.service import extract_sources, text_of
+from app.utils import extract_sources, text_of
 
 
 def test_text_of_plain_string():
