@@ -24,7 +24,7 @@ def build_agent(middleware: list | None = None):
         tools=[build_search_tool()],
         system_prompt=SYSTEM_PROMPT,
         middleware=middleware if middleware is not None else collect_middleware(),
-        checkpointer=InMemorySaver(),  # session memory, keyed by thread_id
+        checkpointer=InMemorySaver(),  # session memory, keyed by thread_id stores in agent state 
     )
 
 
