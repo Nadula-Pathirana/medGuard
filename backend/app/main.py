@@ -1,10 +1,12 @@
 import logging
-
+import json
+from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from .config import ALLOWED_ORIGINS, GROQ_MODEL, MIDDLEWARE_ENABLED
+from .config import ALLOWED_ORIGINS, ENABLE_AUDIT_ENDPOINT, GROQ_MODEL, MIDDLEWARE_ENABLED
+from .policy import get_policy
 from .service import run_chat
 
 log = logging.getLogger("medguard")
@@ -63,3 +65,14 @@ def chat(req: ChatRequest):
     except Exception:
         log.exception("agent call failed")
         raise HTTPException(status_code=502, detail="The model service failed. Please try again.")
+
+@app.get("/audit")
+def audit(limit: int = 50):
+    """Recent audit records (redacted text only). Disabled unless ENABLE_AUDIT_ENDPOINT=true."""
+    if not ENABLE_AUDIT_ENDPOINT:
+        raise HTTPException(status_code=404)
+    path = Path(get_policy().audit.path)
+    if not path.exists():
+        return []
+    lines = path.read_text(encoding="utf-8").splitlines()[-min(max(limit, 1), 200):]
+    return [json.loads(line) for line in lines]
