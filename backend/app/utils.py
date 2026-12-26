@@ -51,3 +51,9 @@ def extract_sources(messages, turn_only: bool = True) -> list[dict]:
             for r in _parse_results(m.content):
                 seen.setdefault(r["url"], {"title": r.get("title") or r["url"], "url": r["url"]})
     return list(seen.values())
+
+def tool_used_this_turn(messages) -> bool:
+    """True if the model called a tool (search) after the user's latest message."""
+    last_human = max((i for i, m in enumerate(messages) if isinstance(m, HumanMessage)), default=-1)
+    return any(isinstance(m, ToolMessage) for m in messages[last_human + 1:])
+    

@@ -32,9 +32,9 @@ def collect_middleware(policy: Policy | None = None) -> list:
     if t.input_guardrail:
         mw.append(InputGuardrail(p.input_guardrail))
     if t.output_safety:
-        mw.append(OutputSafety(p.output_safety))
+        mw.append(OutputSafety(p.output_safety, p.topic))
     if t.grounding:
-        mw.append(Grounding(p.grounding))
+        mw.append(Grounding(p.grounding, p.topic))
     return mw
 
 

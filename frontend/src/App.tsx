@@ -1,60 +1,92 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Chat } from "./components/Chat";
+import { IconLayers, IconNewChat } from "./components/icons";
 import { TracePanel } from "./components/TracePanel";
 import { useChat } from "./hooks/useChat";
 import { useHealth } from "./hooks/useHealth";
 import { lastAssistant } from "./lib";
 
+const PANEL_KEY = "medguard.panelOpen";
+
+function readPanelPref(): boolean {
+  try {
+    return localStorage.getItem(PANEL_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   const { messages, loading, slow, send, reset } = useChat();
   const health = useHealth();
   const [pickedId, setPickedId] = useState<string | null>(null);
+  const [panelOpen, setPanelOpen] = useState<boolean>(readPanelPref);
 
-  // The panel shows the answer the user picked, otherwise the latest one.
+  useEffect(() => {
+    try {
+      localStorage.setItem(PANEL_KEY, panelOpen ? "1" : "0");
+    } catch {
+      /* storage unavailable: ignore */
+    }
+  }, [panelOpen]);
+
+  useEffect(() => {
+    if (!panelOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPanelOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [panelOpen]);
+
+  // The drawer shows the answer you picked, otherwise the latest one.
   const picked = messages.find((m) => m.id === pickedId && m.role === "assistant");
   const selected = picked ?? lastAssistant(messages);
 
+  const openPipeline = (id: string) => {
+    setPickedId(id);
+    setPanelOpen(true);
+  };
   const onReset = () => {
     reset();
     setPickedId(null);
   };
 
   return (
-    <div className="app">
-      <header className="header">
-        <div>
-          <h1>MedGuard</h1>
-          <p className="muted">General health information with a visible safety pipeline</p>
-        </div>
-        <div className="header-right">
-          {health === null && <span className="status">Connecting…</span>}
-          {health === "offline" && <span className="status bad">Backend offline</span>}
-          {health && health !== "offline" && (
-            <span className={`status ${health.middleware_enabled ? "ok" : "warn"}`} title={`Model: ${health.model}`}>
-              Middleware {health.middleware_enabled ? "ON" : "OFF"}
-            </span>
-          )}
-          <button className="ghost" onClick={onReset}>
-            New session
-          </button>
-        </div>
-      </header>
+    <div className={`shell ${panelOpen ? "panel-open" : ""}`}>
+      <div className="content">
+        <header className="topbar">
+          <span className="brand">MedGuard</span>
+          <div className="topbar-actions">
+            <button className="icon-btn" onClick={onReset} aria-label="New chat" title="New chat">
+              <IconNewChat />
+            </button>
+            <button
+              className={`icon-btn ${panelOpen ? "active" : ""}`}
+              onClick={() => setPanelOpen((o) => !o)}
+              aria-label={panelOpen ? "Close safety pipeline" : "Open safety pipeline"}
+              aria-expanded={panelOpen}
+              title="Safety pipeline"
+            >
+              <IconLayers />
+            </button>
+          </div>
+        </header>
 
-      <main className="main">
+        {health === "offline" && <div className="banner">Can't reach the backend. Make sure the server is running.</div>}
+
         <Chat
           messages={messages}
           loading={loading}
           slow={slow}
-          selectedId={selected?.id}
-          onSelect={setPickedId}
+          activeId={panelOpen ? selected?.id : undefined}
+          onOpenPipeline={openPipeline}
           onSend={send}
         />
-        <TracePanel message={selected} />
-      </main>
+      </div>
 
-      <footer className="footer">
-        General information only, not medical advice. In an emergency, contact your local emergency number.
-      </footer>
+      {panelOpen && <div className="backdrop" onClick={() => setPanelOpen(false)} />}
+      <TracePanel message={selected} open={panelOpen} health={health} onClose={() => setPanelOpen(false)} />
     </div>
   );
 }

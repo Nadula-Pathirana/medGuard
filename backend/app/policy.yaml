@@ -123,8 +123,17 @@ output_safety:
     health topics, but I can't diagnose, recommend doses, or give certainty about your situation.
     For personal medical advice, please speak to a doctor, pharmacist or other healthcare professional.
 
+topic:
+  health_keywords:     # words in the USER's message that mark an exchange as health-related
+    - '\b(?:health|medic|doctor|clinic|hospital|nurse|pharmac|symptom|diagnos|disease|illness|infection|virus|bacteri|vaccin|immun|therap|treatment|surgery)'
+    - '\b(?:pain|ache|fever|cough|cold|flu|rash|nause|vomit|dizz|fatigue|bleed|swell|allerg|asthma|diabet|cholesterol|blood|pressure|hypertens|cardio|heart|cancer|tumou?r|stroke|kidney|liver|lung|thyroid|arthritis|migraine|headache|anemi|anaemi|osteopor)'
+    - '\b(?:diet|nutrition|vitamin|supplement|calorie|weight|obes|exercise|workout|sleep|insomnia|stress|anxiety|depress|mental|pregnan|period|menstru|fertil|contracept)'
+    - '\b(?:dose|dosage|tablet|pill|capsule|antibiotic|paracetamol|ibuprofen|aspirin|insulin|prescription|painkiller)'
+    - '\b(?:dengue|malaria|covid|hiv|hepatitis|measles|diarrh|dehydrat|tuberculosis)'
+    - '\b(?:lab result|blood test|hba1c|x-ray|mri|biopsy|ultrasound)'
+
 grounding:
   max_footer_sources: 3
   min_chars_for_caveat: 200
   sources_header: "**Sources (retrieved from trusted sites):**"
-  caveat: "⚠️ _I couldn't verify this answer against a trusted source (WHO, CDC, NHS, MedlinePlus). Treat it as general background only._"
+  caveat: "⚠️ _This answer is based on the model's general knowledge and was not checked against a trusted source (WHO, CDC, NHS, MedlinePlus)._"

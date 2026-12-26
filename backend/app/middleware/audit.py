@@ -36,7 +36,7 @@ class AuditLog(AgentMiddleware[SafetyState]):
         self.enabled = enabled
 
     def before_agent(self, state: SafetyState, runtime: Runtime) -> dict[str, Any] | None:
-        return {"trace": [], "flags": dict(DEFAULT_FLAGS)}
+        return {"trace": [], "flags": dict(DEFAULT_FLAGS),"appendix": []}
 
     def after_agent(self, state: SafetyState, runtime: Runtime) -> dict[str, Any] | None:
         if not self.enabled:

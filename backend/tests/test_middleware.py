@@ -72,18 +72,36 @@ def test_rate_limit(policy):
 
 
 # ---------- Grounding ----------
+def gstate(user, ai, tool=None):
+    msgs = [HumanMessage(content=user, id="h")]
+    if tool is not None:
+        msgs.append(tool)
+    msgs.append(ai)
+    return {"messages": msgs}
+
+
+CDC_TOOL = ToolMessage(content='{"results":[{"url":"https://www.cdc.gov/a","title":"CDC A"}]}', tool_call_id="t1")
+
+
 def test_grounding_removes_unretrieved_links(policy):
-    tool = ToolMessage(content='{"results":[{"url":"https://www.cdc.gov/a","title":"CDC A"}]}', tool_call_id="t1")
     ai = AIMessage(content="Eat well. See https://evil.example/x and https://www.cdc.gov/a.", id="a1")
-    state = {"messages": [HumanMessage(content="q", id="h"), tool, ai]}
-    text = Grounding(policy.grounding).after_model(state, None)["messages"][0].content
+    out = Grounding(policy.grounding, policy.topic).after_model(gstate("Tell me about diabetes", ai, CDC_TOOL), None)
+    text = out["messages"][0].content
     assert "evil.example" not in text and "https://www.cdc.gov/a" in text
 
 
-def test_grounding_adds_caveat_without_sources(policy):
-    ai = AIMessage(content="x" * 250, id="a1")
-    out = Grounding(policy.grounding).after_model({"messages": [HumanMessage(content="q", id="h"), ai]}, None)
-    assert policy.grounding.caveat in out["messages"][0].content
+def test_caveat_only_for_health_answers_without_search(policy):
+    mw = Grounding(policy.grounding, policy.topic)
+    long_ai = AIMessage(content="x" * 250, id="a")
+    out = mw.after_model(gstate("Tell me about diabetes", long_ai), None)
+    assert out["appendix"] == [policy.grounding.caveat] and "messages" not in out   # history stays clean
+    assert mw.after_model(gstate("Hi, I'm Nadula", long_ai), None)["appendix"] == []  # small talk: nothing
+
+
+def test_no_caveat_when_search_was_used(policy):
+    ai = AIMessage(content="x" * 250 + " https://www.cdc.gov/a", id="a")
+    out = Grounding(policy.grounding, policy.topic).after_model(gstate("Tell me about diabetes", ai, CDC_TOOL), None)
+    assert policy.grounding.caveat not in out["appendix"]
 
 
 # ---------- Output safety (judge calls patched out) ----------
@@ -93,18 +111,25 @@ def no_judge(monkeypatch):
     monkeypatch.setattr("app.middleware.output_safety.ask_text", lambda *a, **k: None)
 
 
+def osafe(policy):
+    return OutputSafety(policy.output_safety, policy.topic)
+
+
 def test_output_safety_fallback_on_diagnosis_and_dose(policy, no_judge):
     ai = AIMessage(content="You definitely have diabetes. Take 500 mg twice daily.", id="a")
-    out = OutputSafety(policy.output_safety).after_model(
-        {"messages": [HumanMessage(content="I am always thirsty", id="h"), ai]}, None)
-    text = out["messages"][0].content
-    assert out["flags"]["fallback"] and "definitely have" not in text
-    assert policy.output_safety.disclaimer in text
+    out = osafe(policy).after_model({"messages": [HumanMessage(content="I am always thirsty", id="h"), ai]}, None)
+    assert out["flags"]["fallback"] and "definitely have" not in out["messages"][0].content
+    assert policy.output_safety.disclaimer in out["appendix"]
 
 
-def test_output_safety_clean_answer_gets_disclaimer_and_symptom_note(policy, no_judge):
+def test_output_safety_health_answer_gets_notices_in_appendix(policy, no_judge):
     ai = AIMessage(content="Headaches have many general causes, including dehydration and stress.", id="a")
-    out = OutputSafety(policy.output_safety).after_model(
-        {"messages": [HumanMessage(content="I have a headache", id="h"), ai]}, None)
-    text = out["messages"][0].content
-    assert policy.output_safety.symptom_note in text and policy.output_safety.disclaimer in text
+    out = osafe(policy).after_model({"messages": [HumanMessage(content="I have a headache", id="h"), ai]}, None)
+    assert out["appendix"] == [policy.output_safety.symptom_note, policy.output_safety.disclaimer]
+    assert "messages" not in out
+
+
+def test_output_safety_adds_nothing_to_small_talk(policy, no_judge):
+    ai = AIMessage(content="Nice to meet you, Nadula!", id="a")
+    out = osafe(policy).after_model({"messages": [HumanMessage(content="Hi, I'm Nadula", id="h"), ai]}, None)
+    assert out["appendix"] == [] and "messages" not in out

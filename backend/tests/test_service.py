@@ -2,6 +2,13 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from app.utils import extract_sources, text_of
 
+from app.service import compose_reply
+
+
+def test_compose_reply_appends_extras_once():
+    from langchain_core.messages import AIMessage
+    assert compose_reply([AIMessage(content="Body")], ["N1", "N2"]) == "Body\n\nN1\n\nN2"
+    assert compose_reply([AIMessage(content="Body N1")], ["N1"]) == "Body N1"
 
 def test_text_of_plain_string():
     assert text_of("hello") == "hello"
