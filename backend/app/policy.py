@@ -72,6 +72,9 @@ class GroundingCfg(_Cfg):
     sources_header: str
     caveat: str
 
+class TopicCfg(_Cfg):
+    health_keywords: list[str]
+
 
 class Policy(_Cfg):
     version: int = 1
@@ -82,6 +85,7 @@ class Policy(_Cfg):
     emergency: EmergencyCfg
     input_guardrail: InputCfg
     output_safety: OutputCfg
+    topic: TopicCfg 
     grounding: GroundingCfg
 
 

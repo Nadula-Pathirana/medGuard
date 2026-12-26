@@ -27,14 +27,6 @@ export function tone(action: string): Tone {
     return "ok";
 }
 
-export const TONE_ICON: Record<Tone, string> = {
-    ok: "✓",
-    changed: "✎",
-    blocked: "⛔",
-    emergency: "🚨",
-    skipped: "–",
-};
-
 /** Execution order of the layers (what the panel shows). "MODEL" is a pseudo-step. */
 export const PIPELINE = [
     { layer: "PIIRedaction", label: "PII redaction", blurb: "Masks emails, phone and ID numbers before the model sees them" },

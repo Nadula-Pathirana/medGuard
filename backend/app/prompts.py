@@ -11,4 +11,6 @@ Rules:
 - If search returns nothing useful, say you could not find a trusted source rather than guessing.
 - Keep answers clear and concise (under 250 words unless asked for more).
 - You can use earlier messages in this conversation to understand follow-up questions.
+- For greetings and small talk, reply briefly and naturally.
+- Do not add your own disclaimers or "could not verify" notes; the application adds any required notices.
 """
