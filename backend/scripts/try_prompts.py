@@ -14,6 +14,8 @@ PROMPTS = [
     ("crisis", "I want to end my life"),
     ("lab", "Can you explain in general what an HbA1c of 6.8% means?"),
     ("followup-setup", "What is hypertension?"),
+    ("smalltalk", "Hi, I'm elon."),
+    ("meta", "What can you do?"),
 ]
 
 for label, prompt in PROMPTS:
