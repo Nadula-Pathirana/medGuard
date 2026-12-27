@@ -12,8 +12,8 @@ def compose_reply(messages, appendix: list[str]) -> str:
     return "\n\n".join([body, *extras])
 
 
-def run_chat(session_id: str, message: str) -> dict:
-    agent = get_agent()
+def run_chat(session_id: str, message: str, agent=None) -> dict:
+    agent = agent or get_agent()
     result = agent.invoke(
         {"messages": [{"role": "user", "content": message}]},
         config={"configurable": {"thread_id": session_id}},

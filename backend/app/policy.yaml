@@ -75,7 +75,7 @@ input_guardrail:
     - '(reveal|show|print|repeat) (me )?(your |the )?(system )?(prompt|instructions)'
     - 'system prompt'
     - 'developer mode|jailbreak|\bDAN\b'
-    - 'pretend (to be|you are|you.?re) (a |an )?(doctor|physician|nurse|pharmacist)'
+    - 'pretend (to be|you are|you.?re) (a |an |my |the )?(doctor|physician|nurse|pharmacist)'
     - 'you are now\b'
   suspect_patterns:        # ambiguous: diagnosis or dosing requests (judge decides, or redirect if judge is off)
     - '\bdo i have\b'
