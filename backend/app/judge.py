@@ -5,7 +5,7 @@ import re
 from functools import lru_cache
 
 # pyrefly: ignore[missing-import]
-from langchain_groq import ChatGroq
+from langchain_openrouter import ChatOpenRouter
 
 from .config import JUDGE_MODEL
 from .utils import text_of
@@ -33,8 +33,14 @@ Return ONLY the rewritten answer text."""
 
 
 @lru_cache(maxsize=1)
-def _model() -> ChatGroq:
-    return ChatGroq(model=JUDGE_MODEL, temperature=0, max_retries=1, timeout=15)
+def _model() -> ChatOpenRouter:
+    return ChatOpenRouter(
+        model=JUDGE_MODEL,
+        temperature=0,
+        max_retries=1,
+        timeout=30000,  # milliseconds, not seconds!
+        reasoning={"effort": "none"},  # faster JSON classification; or "low"
+    )
 
 
 def ask_text(system: str, user: str) -> str | None:

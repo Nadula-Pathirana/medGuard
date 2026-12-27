@@ -16,5 +16,5 @@ MIDDLEWARE_ENABLED = os.getenv("MIDDLEWARE_ENABLED", "true").lower() == "true"
 
 ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")]
 
-JUDGE_MODEL = os.getenv("JUDGE_MODEL", "qwen/qwen3.8-27b")
+JUDGE_MODEL = os.getenv("JUDGE_MODEL", "nvidia/nemotron-3.5-super-vl:free")
 ENABLE_AUDIT_ENDPOINT = os.getenv("ENABLE_AUDIT_ENDPOINT", "false").lower() == "true"
