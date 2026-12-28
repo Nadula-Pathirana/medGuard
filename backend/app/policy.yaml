@@ -45,6 +45,7 @@ emergency:
     - 'anaphyla|throat (is )?(closing|swelling)|swelling (of|in) (my |the )?(face|throat|tongue)'
     - 'coughing (up )?blood|vomiting blood|blood in (my )?(vomit|stool)'
     - 'worst headache of my life'
+    - 'took too many (pills|tablets|capsules)|swallowed (a lot of |too many )?(pills|tablets|capsules)|double dose'
   educational_patterns:   # "what is a stroke?" should NOT trigger an emergency...
     - '^\s*(what|how|why|when|who)\b.*\b(is|are|causes?|symptoms?|signs?|treat(ed|ment)?|prevent(ion)?|risk)\b'
     - '\b(define|explain|tell me about|information (on|about))\b'
