@@ -7,3 +7,5 @@ dist/
 audit.log
 *.jsonl.log
 logs/
+.env.local
+.pytest_cache
