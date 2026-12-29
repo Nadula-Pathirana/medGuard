@@ -3,7 +3,7 @@ import { describeError, sendChat } from "../api";
 import { uid } from "../lib";
 import type { Message } from "../types";
 
-const SLOW_MS = 6000; // show a "server is waking up" hint (free hosting cold-starts in Phase 5)
+const SLOW_MS = 3000; // show a "server is waking up" hint (free hosting cold-starts in Phase 5)
 
 export function useChat() {
     const [messages, setMessages] = useState<Message[]>([]);

@@ -33,7 +33,7 @@ export function Chat({ messages, loading, slow, activeId, onOpenPipeline, onSend
           {loading && (
             <div className="msg assistant">
               <span className="pulse" role="status" aria-label="Thinking" />
-              {slow && <p className="slow">Waking the server up. Free hosting can take up to a minute on the first request…</p>}
+              {slow && <p className="slow">Thinking...</p>}
             </div>
           )}
           <div ref={endRef} />
