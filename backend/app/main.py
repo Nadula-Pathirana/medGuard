@@ -1,9 +1,10 @@
 import logging
 import json
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request 
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from .quota import check_quota  
 
 from .config import ALLOWED_ORIGINS, ENABLE_AUDIT_ENDPOINT, GROQ_MODEL, MIDDLEWARE_ENABLED
 from .policy import get_policy
@@ -59,7 +60,8 @@ def health():
 # Plain `def` (not async): FastAPI runs it in a worker thread, so the blocking agent call
 # doesn't freeze the server.
 @app.post("/chat", response_model=ChatResponse)
-def chat(req: ChatRequest):
+def chat(req: ChatRequest, request: Request):
+    check_quota(request)
     try:
         return run_chat(req.session_id, req.message)
     except Exception:
